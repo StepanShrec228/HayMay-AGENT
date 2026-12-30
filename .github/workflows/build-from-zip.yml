@@ -1,0 +1,33 @@
+name: Build from ZIP
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Unzip
+        run: Expand-Archive haymay-agent-phase1.zip -DestinationPath app
+      - name: Build
+        working-directory: app
+        run: |
+          npm install
+          if ($LASTEXITCODE) { exit 1 }
+          npm run typecheck
+          if ($LASTEXITCODE) { exit 1 }
+          npm test
+          if ($LASTEXITCODE) { exit 1 }
+          npm run build
+          if ($LASTEXITCODE) { exit 1 }
+          npm run dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: HayMay-Windows
+          path: |
+            app/release/*.exe
+            app/release/*.zip
+          if-no-files-found: error
