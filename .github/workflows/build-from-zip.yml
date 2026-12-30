@@ -15,6 +15,10 @@ jobs:
           $zip = Get-ChildItem -Recurse -Filter *.zip | Select-Object -First 1
           if (-not $zip) { Write-Error "ZIP не найден в репозитории"; exit 1 }
           Expand-Archive -LiteralPath $zip.FullName -DestinationPath app
+      - name: Fix tsconfig
+        working-directory: app
+        run: |
+          (Get-Content tsconfig.json -Raw).Replace('"strict":true', '"strict":true,"esModuleInterop":true') | Set-Content tsconfig.json
       - name: Build
         working-directory: app
         run: |
