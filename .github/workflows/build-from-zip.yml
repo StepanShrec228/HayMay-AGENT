@@ -11,7 +11,10 @@ jobs:
         with:
           node-version: 24
       - name: Unzip
-        run: Expand-Archive haymay-agent-phase1.zip -DestinationPath app
+        run: |
+          $zip = Get-ChildItem -Recurse -Filter *.zip | Select-Object -First 1
+          if (-not $zip) { Write-Error "ZIP не найден в репозитории"; exit 1 }
+          Expand-Archive -LiteralPath $zip.FullName -DestinationPath app
       - name: Build
         working-directory: app
         run: |
